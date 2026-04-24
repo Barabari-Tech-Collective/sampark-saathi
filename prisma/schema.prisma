@@ -1,0 +1,68 @@
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String   @id @default(uuid())
+  name              String
+  phone             String   @unique
+  role              String   @default("student")
+  whatsappOptIn     Boolean  @default(true)
+  englishScore      Int?
+  domain            String?
+  batchId           String?
+  createdAt         DateTime @default(now())
+  
+  batch             Batch? @relation(fields: [batchId], references: [id])
+
+  messageLogs       MessageLog[]
+  events            Event[] 
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  userId      String
+  source      String   // "code_guru" | "samvaad_saathi"
+  type        String   // "assignment_posted" | "interview_feedback" | "progress_update"
+  payload     Json
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+
+model MessageLog {
+  id            String   @id @default(uuid())
+  userId        String
+  templateName  String
+  status        String   // pending | sent | failed
+  payload       Json
+  errorMessage  String?
+  sentAt        DateTime?
+  createdAt     DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Template {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  templateSid  String
+  category     String
+  createdAt    DateTime @default(now())
+}
+
+model Batch {
+  id          String   @id @default(uuid())
+  name        String
+  totalCount  Int
+  createdAt   DateTime @default(now())
+
+  users       User[]
+}
